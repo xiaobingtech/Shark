@@ -4,7 +4,7 @@ import { BusinessError } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import type { Want } from '@kit.AbilityKit';
 
-const HARMONY_APPS_URL = 'https://raw.gitcode.com/xiaobingkj/json/raw/main/harmony_apps.json';
+const HARMONY_APPS_URL = 'http://img.app.xiaobingkj.com/harmony_apps.json';
 const TAG = 'MyAppView';
 
 interface HarmonyAppItem {
