@@ -3,6 +3,7 @@ import { http } from '@kit.NetworkKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import type { Want } from '@kit.AbilityKit';
+import { getPhoneHdsTabsContentEndOffset, isSdkApi23OrHigher } from '../common/utils/ApiVersionUtil';
 
 const HARMONY_APPS_URL = 'http://img.app.xiaobingkj.com/harmony_apps.json';
 const TAG = 'MyAppView';
@@ -38,10 +39,19 @@ export function MyAppViewBuilder(name: string, param: Object) {
 struct MyAppView {
   private context = this.getUIContext().getHostContext() as common.UIAbilityContext;
   @StorageLink('navPathStack') pathStack: NavPathStack = new NavPathStack();
+  @StorageProp('currentBreakpoint') currentBreakpoint: string = '';
 
   @State appList: HarmonyAppItem[] = [];
   @State isLoading: boolean = true;
   @State loadError: string = '';
+
+  private bottomLayoutSafeAreaTypes(): Array<LayoutSafeAreaType> {
+    return isSdkApi23OrHigher() ? [LayoutSafeAreaType.SYSTEM] : [];
+  }
+
+  private bottomLayoutSafeAreaEdges(): Array<LayoutSafeAreaEdge> {
+    return isSdkApi23OrHigher() ? [LayoutSafeAreaEdge.BOTTOM] : [];
+  }
 
   aboutToAppear(): void {
     this.fetchApps();
@@ -169,6 +179,7 @@ struct MyAppView {
           }
           .width('100%')
           .layoutWeight(1)
+          .contentEndOffset(getPhoneHdsTabsContentEndOffset(this.currentBreakpoint))
           .scrollBar(BarState.Off)
           .edgeEffect(EdgeEffect.Spring, { alwaysEnabled: true })
           .divider({
@@ -177,11 +188,13 @@ struct MyAppView {
             startMargin: $r('sys.float.padding_level24'),
             endMargin: $r('sys.float.padding_level6')
           })
+          .ignoreLayoutSafeArea(this.bottomLayoutSafeAreaTypes(), this.bottomLayoutSafeAreaEdges())
         }
       }
       .width('100%')
       .height('100%')
       .backgroundColor($r('sys.color.background_primary'))
+      .ignoreLayoutSafeArea(this.bottomLayoutSafeAreaTypes(), this.bottomLayoutSafeAreaEdges())
     }
     .title($r('app.string.setting_more_apps'))
     .hideBackButton(false)
@@ -189,5 +202,6 @@ struct MyAppView {
       this.pathStack.pop()
       return true
     })
+    .ignoreLayoutSafeArea(this.bottomLayoutSafeAreaTypes(), this.bottomLayoutSafeAreaEdges())
   }
 }
